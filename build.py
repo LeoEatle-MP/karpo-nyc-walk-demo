@@ -18,7 +18,7 @@ replacements = {
     '__BUILDING_DATA__': (source / 'building-data.json').read_text(),
     '__LIBRARY__': '<script>' + (source / 'three.min.js').read_text() + '</script>',
     '__APP__': '<script>' + (source / 'app.js').read_text() + '</script>',
-    '__ENHANCEMENTS__': '<script>' + (source / 'enhancements.js').read_text() + '</script><script>' + (source / 'real-exteriors.js').read_text().replace('__FACADE_PHOTOS__', json.dumps(photos, ensure_ascii=False)) + '</script><script>' + (source / 'city-realism.js').read_text() + '</script>',
+    '__ENHANCEMENTS__': '<script>' + (source / 'enhancements.js').read_text() + '</script><script>' + (source / 'real-exteriors.js').read_text().replace('__FACADE_PHOTOS__', json.dumps(photos, ensure_ascii=False)) + '</script><script>' + (source / 'city-realism.js').read_text() + '</script><script>' + (source / 'street-study.js').read_text() + '</script>',
 }
 for marker, value in replacements.items():
     if marker not in html:

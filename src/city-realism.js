@@ -19,8 +19,9 @@ float soil=mix(.66,1.,smoothstep(0.,2.8,facadePosition.y));diffuseColor.rgb*=soi
 }else{diffuseColor.rgb*=.77;}`);};o.material.customProgramCacheKey=()=> 'real-brick-meter-projection-v1';o.material.needsUpdate=true;});
 // Glass and trim are instanced across wall segments. Keep the photo facade unobstructed.
 const rows=[],ledges=[];
-const detailedBuildings=[...buildings].sort((a,b)=>{const pa=project(...a.rings[0][0]),pb=project(...b.rings[0][0]);return Math.hypot(pa.x,pa.z)-Math.hypot(pb.x,pb.z);});
-for(let idx=0;idx<detailedBuildings.length;idx++){const b=detailedBuildings[idx];if(b.landmark)continue;const ring=b.rings[0];for(let i=1;i<ring.length;i++){const a=project(...ring[i-1]),z=project(...ring[i]),dx=z.x-a.x,dz=z.z-a.z,len=Math.hypot(dx,dz);if(len<5||len>95)continue;let nx=-dz/len,nz=dx/len;const mx=(a.x+z.x)/2,mz=(a.z+z.z)/2;if(pointIn(mx+nx*.5,mz+nz*.5,ring)){nx=-nx;nz=-nz;}const angle=Math.atan2(nx,nz);for(let d=2.3;d<len-1.5;d+=3.5){for(let y=4.8;y<Math.min(b.height-1.8,52);y+=3.8){if(rows.length>=6500)break;rows.push({x:a.x+dx*d/len+nx*.16,z:a.z+dz*d/len+nz*.16,y,angle});}}if(b.height>8)ledges.push({x:mx+nx*.12,z:mz+nz*.12,y:b.height-.5,angle,length:len});}}
+const detailDistance=b=>Math.min(...b.rings[0].flatMap(pt=>{const p=project(...pt);return venues.map(v=>Math.hypot(p.x-v.x,p.z-v.z));}));
+const detailedBuildings=[...buildings].sort((a,b)=>detailDistance(a)-detailDistance(b));
+for(let idx=0;idx<detailedBuildings.length;idx++){const b=detailedBuildings[idx];if(b.landmark)continue;const ring=b.rings[0];for(let i=1;i<ring.length;i++){const a=project(...ring[i-1]),z=project(...ring[i]),dx=z.x-a.x,dz=z.z-a.z,len=Math.hypot(dx,dz);if(len<5||len>95)continue;let nx=-dz/len,nz=dx/len;const mx=(a.x+z.x)/2,mz=(a.z+z.z)/2;if(pointIn(mx+nx*.5,mz+nz*.5,ring)){nx=-nx;nz=-nz;}const angle=Math.atan2(nx,nz);for(let d=2.3;d<len-1.5;d+=3.5){for(let y=4.8;y<Math.min(b.height-1.8,52);y+=3.8){if(rows.length>=8500)break;rows.push({x:a.x+dx*d/len+nx*.16,z:a.z+dz*d/len+nz*.16,y,angle});}}if(b.height>8)ledges.push({x:mx+nx*.12,z:mz+nz*.12,y:b.height-.5,angle,length:len});}}
 // Hide the earlier flat panes so the new framed windows define the facade.
 scene.children.filter(o=>o.isInstancedMesh).forEach(o=>o.visible=false);
 const glassMaterial=new T.MeshStandardMaterial({color:0x25363b,metalness:.28,roughness:.25});
