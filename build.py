@@ -12,7 +12,7 @@ for photo in photos.values():
     photo['image'] = 'data:image/jpeg;base64,' + base64.b64encode((root / photo['image']).read_bytes()).decode()
 replacements = {
     '__BASE_CSS__': (source / 'base.css').read_text(),
-    '__DETAIL_CSS__': (source / 'details.css').read_text(),
+    '__DETAIL_CSS__': (source / 'details.css').read_text() + '\n' + (source / 'visual-polish.css').read_text(),
     '__LOGO__': 'data:image/png;base64,' + base64.b64encode((source / 'logo.png').read_bytes()).decode(),
     '__PLACE_DATA__': (source / 'place-data.json').read_text(),
     '__BUILDING_DATA__': (source / 'building-data.json').read_text(),
