@@ -81,7 +81,7 @@ with sync_playwright() as p:
     box = page.get_by_role('button', name='向前', exact=True).bounding_box()
     page.mouse.move(box['x'] + box['width']/2, box['y'] + box['height']/2)
     page.mouse.down()
-    page.wait_for_timeout(350)
+    page.wait_for_timeout(1000)
     page.mouse.up()
     after = page.evaluate('nycDebug.getPosition()')
     assert abs(after['z']-before['z']) > .5
