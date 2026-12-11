@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Build a self-contained site from editable sources; no dependency install required."""
 import base64
+import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
 source = root / 'src'
 html = (source / 'template.html').read_text()
+photos = json.loads((source / 'facade-photos.json').read_text())
+for photo in photos.values():
+    photo['image'] = 'data:image/jpeg;base64,' + base64.b64encode((root / photo['image']).read_bytes()).decode()
 replacements = {
     '__BASE_CSS__': (source / 'base.css').read_text(),
     '__DETAIL_CSS__': (source / 'details.css').read_text(),
@@ -14,7 +18,7 @@ replacements = {
     '__BUILDING_DATA__': (source / 'building-data.json').read_text(),
     '__LIBRARY__': '<script>' + (source / 'three.min.js').read_text() + '</script>',
     '__APP__': '<script>' + (source / 'app.js').read_text() + '</script>',
-    '__ENHANCEMENTS__': '<script>' + (source / 'enhancements.js').read_text() + '</script>',
+    '__ENHANCEMENTS__': '<script>' + (source / 'enhancements.js').read_text() + '</script><script>' + (source / 'real-exteriors.js').read_text().replace('__FACADE_PHOTOS__', json.dumps(photos, ensure_ascii=False)) + '</script>',
 }
 for marker, value in replacements.items():
     if marker not in html:
