@@ -1,0 +1,19 @@
+# Karpo NYC Walk
+
+A first-person concept prototype for discovering real date locations around Washington Square Park. Live preview: https://leoeatle-mp.github.io/karpo-nyc-walk-demo/
+
+Walk with WASD or the mobile direction buttons, drag to look around, choose an exploration target, and collect up to three places. Reorder the plan and open Google Maps walking directions. The route stays in the current browser's local storage and can be cleared or downloaded. No analytics are sent to a server.
+
+Building footprints and roof heights come from NYC Open Data dataset `5zhs-2jue`. Place names, addresses, and coordinates are a fetched snapshot of dataset `43nn-pn8j`. The scene contains 593 footprint records and six selected venues. Washington Square Arch uses a modeled opening at its footprint instead of a solid extrusion. Park paths, furniture, planting, materials and the arch's visual treatment are illustrative. The prototype does not supply live opening hours, prices, availability, indoor photography or verified walking distances. Navigation uses the order chosen by the visitor.
+
+## Edit and build
+
+Editable files are under `src/`. `app.js` owns movement, place data and planning. `enhancements.js` adds persistence, search, direction guidance, reordered routes and scene details. `base.css`, `details.css` and `template.html` control presentation. The JSON files are public-data snapshots. Three.js r128 is bundled so the page has no remote rendering dependency.
+
+Run `python3 build.py` to regenerate the standalone `index.html`. GitHub Pages serves the repository root from `main`.
+
+## Browser checks
+
+With Python Playwright and Chromium available, run `python3 check_browser.py`. The checks cover typed search, drawer behavior, route order and persistence, navigation parameters, route export, first-person movement, landmark passage collision, direction guidance, modal controls, and mobile layout. Headless checks use software WebGL.
+
+This is an independent concept exercise, not a production Karpo service. The supplied Karpo logo remains its owner's asset. Three.js is distributed under its MIT license in `src/LICENSE.three.txt`.
