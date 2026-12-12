@@ -18,6 +18,7 @@ replacements = {
     '__BUILDING_DATA__': (source / 'building-data.json').read_text(),
     '__LIBRARY__': '<script>' + (source / 'three.min.js').read_text() + '</script>',
     '__APP__': '<script>' + (source / 'app.js').read_text() + '</script>',
+    '__PEOPLE__': '<script>' + (source / 'GLTFLoader.js').read_text() + '</script><script>' + (source / 'SkeletonUtils.js').read_text() + '</script><script>' + (source / 'people.js').read_text().replace('__HUMAN_MODEL__', base64.b64encode((root / 'assets/pedestrian-woman.glb').read_bytes()).decode()).replace('__WALK_SOURCE__', base64.b64encode((root / 'assets/pedestrian.glb').read_bytes()).decode()) + '</script>',
     '__ENHANCEMENTS__': '<script>' + (source / 'enhancements.js').read_text() + '</script><script>' + (source / 'real-exteriors.js').read_text().replace('__FACADE_PHOTOS__', json.dumps(photos, ensure_ascii=False)) + '</script><script>' + (source / 'city-realism.js').read_text() + '</script><script>' + (source / 'street-study.js').read_text() + '</script>',
 }
 for marker, value in replacements.items():

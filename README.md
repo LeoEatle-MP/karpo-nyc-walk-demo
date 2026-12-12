@@ -16,4 +16,10 @@ Run `python3 build.py` to regenerate the standalone `index.html`. GitHub Pages s
 
 With Python Playwright and Chromium available, run `python3 check_browser.py`. The checks cover typed search, drawer behavior, route order and persistence, navigation parameters, route export, first-person movement, landmark passage collision, direction guidance, modal controls, and mobile layout. Headless checks use software WebGL.
 
+## Virtual pedestrians
+
+Eight textured virtual pedestrians walk on prechecked segments around the park and Caffe Reggio, pause at their endpoints and stop when the viewer is too close. Use “街上行人” to find them, including on mobile. They use a shared character with varied heights and trouser colors. These are animated 3D characters, not live visitors or photorealistic scans. Reduced-motion preferences stop their animation; help and place dialogs pause simulation.
+
+The Michelle character and the Soldier walking/idle animation are from the [three.js examples](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf), originally credited to [Mixamo](https://www.mixamo.com/). Only Michelle is rendered; Soldier supplies motion. Loader and skeleton utilities are three.js r128 under the bundled MIT license. Assets are embedded in the built HTML so no external model CDN is required. Run `python3 check_people.py` for skin-deformed height, walking, collision clearance, pause behavior and mobile entry checks.
+
 This is an independent concept exercise, not a production Karpo service. The supplied Karpo logo remains its owner's asset. Three.js is distributed under its MIT license in `src/LICENSE.three.txt`.
