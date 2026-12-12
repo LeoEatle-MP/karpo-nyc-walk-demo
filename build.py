@@ -2,6 +2,7 @@
 """Build a self-contained site from editable sources; no dependency install required."""
 import base64
 import json
+import runpy
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -27,3 +28,4 @@ for marker, value in replacements.items():
     html = html.replace(marker, value)
 (root / 'index.html').write_text(html)
 print('Built index.html:', len(html.encode()), 'bytes')
+runpy.run_path(str(root / 'build_cafe.py'))

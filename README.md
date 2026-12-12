@@ -16,6 +16,12 @@ Run `python3 build.py` to regenerate the standalone `index.html`. GitHub Pages s
 
 With Python Playwright and Chromium available, run `python3 check_browser.py`. The checks cover typed search, drawer behavior, route order and persistence, navigation parameters, route export, first-person movement, landmark passage collision, direction guidance, modal controls, and mobile layout. Headless checks use software WebGL.
 
+## Focused cafe study
+
+`cafe.html` narrows the experience to a single storefront and two sidewalk tables. The green framing and domed canopy reference the existing credited Caffe Reggio photo; table arrangements, planting and interior are a concept design, not a surveyed reconstruction. Switch between facade/table views, drag to orbit, zoom, turn on evening lighting and compare the original photo. The map's cafe button opens this scene, and the scene links back to the full map. A single virtual guest uses the same Mixamo asset and the validated retargeted idle clip.
+
+Editable files are `src/cafe-template.html`, `src/cafe.css` and `src/cafe.js`. `python3 build.py` builds both pages; `python3 build_cafe.py` builds just the cafe. `python3 check_cafe.py` checks camera presets, lighting, the reference photo, focus handling, mobile sizing, dragging and zoom. All assets are bundled in the page.
+
 ## Virtual pedestrians
 
 Eight textured virtual pedestrians walk on prechecked segments around the park and Caffe Reggio, pause at their endpoints and stop when the viewer is too close. Use “街上行人” to find them, including on mobile. They use a shared character with varied heights and trouser colors. These are animated 3D characters, not live visitors or photorealistic scans. Reduced-motion preferences stop their animation; help and place dialogs pause simulation.
