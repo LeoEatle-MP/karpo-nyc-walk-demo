@@ -49,10 +49,23 @@ window.makeCafeInteractions=function({T,scene,camera,objects,walk,reduced,onEnte
   }
   return false;
  }
- $('use-object').onclick=()=>doAction(focus);$('sip-coffee').onclick=sip;$('return-cup').onclick=putBack;$('stand-up').onclick=()=>walk.stand();
+ function guided(kind){
+   if(!walk.active||walk.getState().entering||brewing)return;
+   if(held){announce('先喝咖啡或放回杯子，再去下一个地方。');return;}
+   const isSeat=kind==='bench',isCup=kind==='cup',root=roots.find(o=>o.userData.action===kind&&(!isCup||o.position.z< -6));if(!root)return;
+   const destination=isSeat?new T.Vector3(1.25,2.06,-5.9):new T.Vector3(-1.2,2.06,-5.85),target=root.getWorldPosition(new T.Vector3()).add(new T.Vector3(0,isSeat?.7:isCup?.1:0,0));
+   announce(isSeat?'走到座位旁…':'走到咖啡吧台…');
+   walk.approach(destination,target,()=>{doAction(root);$('action-hint').textContent=isSeat?'已经坐下，可以拿杯或站起来':isCup?'咖啡拿好了，点「喝一口」':'选好饮品，再点「做一杯」';});
+  }
+  $('order-coffee').onclick=()=>guided('machine');$('find-cup').onclick=()=>guided('cup');$('find-seat').onclick=()=>guided('bench');
+  $('use-object').onclick=()=>doAction(focus);$('sip-coffee').onclick=sip;$('return-cup').onclick=putBack;$('stand-up').onclick=()=>walk.stand();
  window.addEventListener('keydown',event=>{if(event.code==='KeyE'&&dialog.hidden&&$('reference-dialog').hidden&&walk.active){event.preventDefault();doAction(pick(innerWidth/2,innerHeight/2));}if(event.code==='Space'&&walk.getState().seated&&dialog.hidden){event.preventDefault();walk.stand();}});
  function update(now){
   const blocked=!dialog.hidden||!$('reference-dialog').hidden;
+   const state=walk.getState();$('cafe-actions').hidden=!walk.active||state.entering||blocked;
+   for(const id of ['order-coffee','find-cup','find-seat'])$(id).disabled=state.approaching||!!held||!!brewing;
+   if(state.approaching)$('action-hint').textContent='正在走过去… 用方向键可以中断';
+   else if(!held&&!brewing&&dialog.hidden)$('action-hint').textContent='点按钮走过去，也可以直接点场景里的物品';
   if(!walk.active&&held)putBack();
   if(now-lastFocusUpdate>120){lastFocusUpdate=now;focus=blocked||held||walk.getState().entering?null:pick(innerWidth/2,innerHeight/2);if(focus!==previousFocus){$('use-object').textContent=focus?labels[focus.userData.action]+(innerWidth<700?'':' / E'):'';previousFocus=focus;}}
   $('use-object').hidden=!focus||!walk.active;$('held-actions').hidden=!held;$('stand-up').hidden=!walk.getState().seated;hud.hidden=blocked||(!held&&!walk.getState().seated&&(!focus||!walk.active));

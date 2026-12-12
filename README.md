@@ -24,6 +24,8 @@ Editable files are `src/cafe-template.html`, `src/cafe.css`, `src/cafe.js`, `src
 
 ## Cafe object interactions
 
+After entry, a persistent action panel offers ordering, collecting a counter cup and sitting inside. Each button walks along a collision-checked route before acting; movement keys cancel the approach. The center crosshair still supports direct object use. `python3 check_guided.py` checks a fresh-load flow on desktop and touch/mobile using visible controls only, with normal entry motion and no camera repositioning through the debug API. Set `CAFE_URL` to run the same flow against the published page.
+
 Click cups to pick them up, sip three times and return them to their original saucers. Click a chair or bench to sit at a lower eye height; stand with the action button or Space. Click the machine or menu to choose espresso, cappuccino or latte and run a short steam animation that refills a counter cup. These are local simulated actions and send no orders or payments. On desktop, aim at an object and press E or use its contextual button; mobile supports direct taps and larger cup hit areas. Menus pause movement. `src/cafe-interactions.js` owns these actions; `python3 check_interactions.py` checks the complete click/drink/brew/seat sequence and mobile pickup.
 
 ## Virtual pedestrians
