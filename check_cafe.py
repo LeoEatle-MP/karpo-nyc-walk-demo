@@ -14,6 +14,8 @@ with sync_playwright() as p:
     assert page.locator('#world').get_attribute('data-ready')=='webgl'
     assert page.evaluate('cafeDebug.getState().human')=='ready'
     page.locator('#explore').click()
+    assert page.evaluate('cafeDebug.walk.getState().active')
+    page.locator('#front').click()
     page.wait_for_function('Math.abs(cafeDebug.getState().distance-10.8)<.02')
     page.screenshot(path=str(root.parent/'cafe-detail-front.png'))
     page.locator('#table').click()

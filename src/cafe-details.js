@@ -1,6 +1,6 @@
 // One-shop interior/exterior concept details. These are designed furnishings,
 // not a claim about the real venue's surveyed interior or current menu.
-window.decorateCafe=function({T,scene,objects,mats,mesh,box,cyl,rod,material,text,texture,cup,chair,warmLights,glass}){
+window.decorateCafe=function({T,scene,objects,mats,mesh,box,cyl,rod,material,text,texture,cup,chair,warmLights,glass,doorLeaf}){
  const detailRoot=new T.Group();detailRoot.name='cafe-interior-details';objects.add(detailRoot);
  // Aged painted timber: restrained grain and tiny chips, rather than large stains.
  const paint=texture((c,n)=>{c.fillStyle='#c1c3b5';c.fillRect(0,0,n,n);for(let i=0;i<3400;i++){c.fillStyle=i%3?'#ffffff0a':'#172b2111';c.fillRect((i*73)%n,(i*113)%n,1,(i%13)+2);}for(let i=0;i<40;i++){c.fillStyle='#887c622a';c.fillRect(i*97%n,i*131%n,1,2);}});
@@ -10,8 +10,10 @@ window.decorateCafe=function({T,scene,objects,mats,mesh,box,cyl,rod,material,tex
  for(let j=0;j<=6;j++){const theta=j*Math.PI/6,points=[];for(let i=0;i<=12;i++){const phi=i/12*Math.PI/2;points.push(new T.Vector3(1.05+1.145*Math.sin(phi)*Math.cos(theta),3.005+.625*Math.cos(phi),-2.85+.955*Math.sin(phi)*Math.sin(theta)));}mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),18,.004,4,false),seam);}
  // Window gold lettering and a small kickplate/threshold establish human scale.
  mesh(new T.PlaneGeometry(1.1,.4),text('CAFFE REGGIO',{background:'transparent',color:'#b7a26b',font:'bold 50px Georgia'}),-2.88,1.35,-2.69);
+ const doorDetailStart=objects.children.length;
+ for(const x of [.3,1.8])box(.065,2.7,.06,x,1.9,-2.69,mats.green);
  mesh(new T.PlaneGeometry(.5,.24),text('PULL',{background:'transparent',color:'#bca571',font:'36px Georgia'}),1.5,1.98,-2.67);
- box(1.4,.19,.025,1.05,.48,-2.6,mats.brass);box(1.65,.045,.58,1.05,.375,-2.5,mats.stone);
+ box(1.4,.19,.025,1.05,.48,-2.6,mats.brass);objects.children.slice(doorDetailStart).forEach(o=>doorLeaf.attach(o));box(1.65,.045,.58,1.05,.375,-2.5,mats.stone);
  const mat=mesh(new T.PlaneGeometry(1.18,.58),text('TAKE YOUR TIME',{background:'#464438',color:'#b7ad90',font:'32px Georgia'}),1.05,.115,-1.25);mat.rotation.x=-Math.PI/2;mat.receiveShadow=true;
  for(const x of [-4,-.1,3.95])for(const y of [1.05,2.6]){const screw=mesh(new T.SphereGeometry(.018,8,6),mats.brass,x,y,-2.78);screw.scale.z=.35;}
  rod([4.12,.4,-3],[4.12,8.6,-3],.055,material(0x3d443c));for(const y of [1.4,4.2,7.4])box(.19,.05,.17,4.12,y,-2.99,mats.iron);
