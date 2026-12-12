@@ -18,9 +18,9 @@ With Python Playwright and Chromium available, run `python3 check_browser.py`. T
 
 ## Focused cafe study
 
-`cafe.html` narrows the experience to a single storefront and two sidewalk tables. The green framing and domed canopy reference the existing credited Caffe Reggio photo; table arrangements, planting and interior are a concept design, not a surveyed reconstruction. Switch between facade/table views, drag to orbit, zoom, turn on evening lighting and compare the original photo. The map's cafe button opens this scene, and the scene links back to the full map. A single virtual guest uses the same Mixamo asset and the validated retargeted idle clip.
+`cafe.html` narrows the experience to a single storefront and two sidewalk tables. The green framing and domed canopy reference the existing credited Caffe Reggio photo; table arrangements, planting and interior are a concept design, not a surveyed reconstruction. Switch between facade/table views or enter the shop to inspect the espresso bar and the two-person seating nook. Interior details include a coffee grinder, espresso controls, a glass pastry display, shelving, paneled walls, woven upholstery, tiled floor and original decorative art. Exterior details include painted-wood grain, canopy seams, gold window lettering, threshold, bicycle and downpipe. Drag to orbit, zoom, turn on evening lighting and compare the original photo. Interior camera rotation and zoom stay within the small shop. The map's cafe button opens this scene, and the scene links back to the full map. A single virtual guest uses the same Mixamo asset and the validated retargeted idle clip.
 
-Editable files are `src/cafe-template.html`, `src/cafe.css` and `src/cafe.js`. `python3 build.py` builds both pages; `python3 build_cafe.py` builds just the cafe. `python3 check_cafe.py` checks camera presets, lighting, the reference photo, focus handling, mobile sizing, dragging and zoom. All assets are bundled in the page.
+Editable files are `src/cafe-template.html`, `src/cafe.css`, `src/cafe.js` and `src/cafe-details.js`. `python3 build.py` builds both pages; `python3 build_cafe.py` builds just the cafe. `python3 check_cafe.py` checks camera presets, lighting, the reference photo, focus handling, mobile sizing, dragging and zoom. All assets are bundled in the page.
 
 ## Virtual pedestrians
 

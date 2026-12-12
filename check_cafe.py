@@ -20,6 +20,15 @@ with sync_playwright() as p:
     page.wait_for_function('cafeDebug.getState().view==="table" && cafeDebug.getState().distance<3.5')
     assert page.locator('#table').get_attribute('aria-pressed')=='true'
     page.screenshot(path=str(root.parent/'cafe-detail-table.png'))
+    page.locator('#inside').click()
+    page.wait_for_function('cafeDebug.getState().view==="inside" && cafeDebug.getState().target[2]<-7')
+    assert page.locator('#inside-zones').is_visible()
+    page.screenshot(path=str(root.parent/'cafe-detail-interior-bar.png'))
+    page.locator('#inside-seat').click()
+    page.wait_for_function('cafeDebug.getState().target[0]>2')
+    page.screenshot(path=str(root.parent/'cafe-detail-interior-seat.png'))
+    page.locator('#front').click()
+    assert not page.locator('#inside-zones').is_visible()
     page.locator('#light').click()
     assert page.evaluate('cafeDebug.getState().night')
     page.screenshot(path=str(root.parent/'cafe-detail-evening.png'))
@@ -34,7 +43,7 @@ with sync_playwright() as p:
     page.locator('#front').click()
     page.wait_for_function('Math.abs(cafeDebug.getState().distance-16.8)<.02')
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    for control in ['front','table','light','reference']:
+    for control in ['front','table','inside','light','reference']:
         assert page.locator('#'+control).bounding_box()['height']>=44
     page.locator('#light').click()
     page.screenshot(path=str(root.parent/'cafe-detail-mobile.png'))
@@ -46,6 +55,13 @@ with sync_playwright() as p:
     page.wait_for_function('(before)=>cafeDebug.camera.position.distanceTo(new THREE.Vector3(...before))>.3',arg=before)
     page.mouse.wheel(0,-200)
     page.wait_for_function('cafeDebug.getState().distance<16')
+    page.locator('#inside').click()
+    page.wait_for_function('cafeDebug.getState().view==="inside" && cafeDebug.getState().distance<=3')
+    page.screenshot(path=str(root.parent/'cafe-detail-interior-mobile.png'))
+    page.mouse.move(180,390);page.mouse.down();page.mouse.move(360,700,steps=5);page.mouse.up()
+    page.mouse.wheel(0,1000)
+    page.wait_for_function('cafeDebug.getState().distance<=3.01')
+    assert page.evaluate('(()=>{const p=cafeDebug.camera.position;return p.x>-3.85&&p.x<3.85&&p.z>-8.1&&p.z<-3&&p.y>1.2&&p.y<3.6})()')
     assert not errors,errors
-    print(json.dumps({'passed':True,'checks':['front_view','table_view','night_lighting','photo_reference','focus_restore','mobile_layout','touch_target_size','drag_orbit','zoom'],'errors':errors}))
+    print(json.dumps({'passed':True,'checks':['front_view','table_view','interior_bar','interior_seating','interior_camera_bounds','night_lighting','photo_reference','focus_restore','mobile_layout','touch_target_size','drag_orbit','zoom'],'errors':errors}))
     browser.close()

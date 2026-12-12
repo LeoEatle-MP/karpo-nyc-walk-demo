@@ -11,7 +11,7 @@ replacements={
     '__LOADER__':(src/'GLTFLoader.js').read_text(),
     '__LOGO__':'data:image/png;base64,'+base64.b64encode((src/'logo.png').read_bytes()).decode(),
     '__PHOTO__':'data:image/jpeg;base64,'+base64.b64encode((root/'assets/caffe-reggio-exterior.jpg').read_bytes()).decode(),
-    '__SCRIPT__':(src/'cafe.js').read_text().replace('__HUMAN__',base64.b64encode((root/'assets/pedestrian-woman.glb').read_bytes()).decode()).replace('__IDLE__',(root/'assets/pedestrian-idle.json').read_text()),
+    '__SCRIPT__':(src/'cafe-details.js').read_text()+'\n'+(src/'cafe.js').read_text().replace('__HUMAN__',base64.b64encode((root/'assets/pedestrian-woman.glb').read_bytes()).decode()).replace('__IDLE__',(root/'assets/pedestrian-idle.json').read_text()),
 }
 for marker,value in replacements.items():
     if marker not in html:
