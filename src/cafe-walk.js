@@ -1,7 +1,8 @@
 // Continuous doorway entry and human-scale first-person walking in one cafe.
 window.makeCafeWalk=function({T,camera,renderer,door,reduced,note}){
  const $=id=>document.getElementById(id),position=new T.Vector3(1.05,1.75,1.8),keys={};
- let active=false,entry=null,yaw=0,pitch=0,aim=null,lastShadowAngle=0,step=0,previousNow=performance.now();
+ let active=false,entry=null,yaw=0,pitch=0,aim=null,lastShadowAngle=0,step=0,previousNow=performance.now(),seat=null;
+ const blocked=()=>!$('reference-dialog').hidden||!$('action-dialog').hidden;
  const pad=$('walk-pad');
  const smooth=t=>t*t*(3-2*t);
  const eyeHeight=z=>1.75+.31*T.MathUtils.clamp((-z-2.35)/.85,0,1);
@@ -28,15 +29,17 @@ window.makeCafeWalk=function({T,camera,renderer,door,reduced,note}){
   entry={start,staging,end,startTime:performance.now(),duration:T.MathUtils.clamp(start.distanceTo(staging)/2.7*1000+1800,3500,6500)};
   note.textContent='走向门口…';if(reduced.matches){door.rotation.y=1.36;finish();}
  }
- function stop(){active=false;entry=null;aim=null;Object.keys(keys).forEach(k=>delete keys[k]);document.body.classList.remove('walking');pad.hidden=true;}
+ function sitAt(point,target){if(!active||entry)return false;seat={origin:position.clone(),start:position.clone(),point:point.clone(),time:performance.now()};Object.keys(keys).forEach(k=>delete keys[k]);lookAt(target);note.textContent='坐下了 · 可以拿起桌上的咖啡，或点「站起来」';return true;}
+ function stand(){if(!seat)return;position.copy(seat.origin);seat=null;position.y=eyeHeight(position.z);note.textContent='站起来了 · WASD 或方向键走动';}
+ function stop(){seat=null;active=false;entry=null;aim=null;Object.keys(keys).forEach(k=>delete keys[k]);document.body.classList.remove('walking');pad.hidden=true;}
  function turn(dx,dy){if(!active||entry)return;yaw-=dx*.0035;pitch=T.MathUtils.clamp(pitch-dy*.003,-1.05,.8);aim=null;}
  function update(now,dt){
-  const elapsed=Math.max(0,now-previousNow);previousNow=now;if(entry&&!$('reference-dialog').hidden)entry.startTime+=elapsed;
+  const elapsed=Math.max(0,now-previousNow);previousNow=now;if(entry&&blocked())entry.startTime+=elapsed;
   $('inside-zones').hidden=!active||!!entry;
   const opening=!!(active&&((entry&&(now-entry.startTime)/entry.duration>.35)||(!entry&&Math.hypot(position.x-1.05,position.z+2.78)<2.8)));
   door.rotation.y=T.MathUtils.lerp(door.rotation.y,opening?1.36:0,reduced.matches?1:Math.min(1,dt*5));
   if(Math.abs(door.rotation.y-lastShadowAngle)>.17){renderer.shadowMap.needsUpdate=true;lastShadowAngle=door.rotation.y;}
-  pad.hidden=!active||innerWidth>700||!$('reference-dialog').hidden||!!entry;
+  pad.hidden=!active||innerWidth>700||blocked()||!!entry||!!seat;
   if(!active)return false;
   if(entry){
    const progress=T.MathUtils.clamp((now-entry.startTime)/entry.duration,0,1);
@@ -44,18 +47,20 @@ window.makeCafeWalk=function({T,camera,renderer,door,reduced,note}){
    lookAt(progress<.85?new T.Vector3(1.05,1.75,-5.2):new T.Vector3(-1.3,1.65,-7.1),true);
    note.textContent=progress<.35?'走向门口…':progress<.67?'推开门，进去坐坐…':'跨过门槛，走进咖啡馆…';
    if(progress>=1)finish();
-  }else if($('reference-dialog').hidden){
+  }else if(!blocked()){
+   if(seat){position.lerpVectors(seat.start,seat.point,reduced.matches?1:smooth(T.MathUtils.clamp((now-seat.time)/500,0,1)));}
    let f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
+   if(seat){f=0;s=0;}
    const norm=Math.hypot(f,s)||1,speed=keys.ShiftLeft?2.3:1.55,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt/norm,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt/norm;
    if(canWalk(position.x+dx,position.z))position.x+=dx;if(canWalk(position.x,position.z+dz))position.z+=dz;
-   step+=(f||s)?dt*10:0;position.y=eyeHeight(position.z);
+   step+=(f||s)?dt*10:0;if(!seat)position.y=eyeHeight(position.z);
    if(aim){const delta=Math.atan2(Math.sin(aim.yaw-yaw),Math.cos(aim.yaw-yaw));const blend=reduced.matches?1:Math.min(1,dt*6);yaw+=delta*blend;pitch+=(aim.pitch-pitch)*blend;if(Math.abs(delta)<.005)aim=null;}
   }
   camera.position.copy(position);if(!entry&&!reduced.matches&&(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD))camera.position.y+=Math.sin(step)*.015;
   camera.rotation.set(pitch,yaw,0,'YXZ');return true;
  }
- window.addEventListener('keydown',event=>{if(!active||!$('reference-dialog').hidden||(event.target instanceof Element&&event.target.closest('input,textarea,[contenteditable]')))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(event.code)){event.preventDefault();keys[event.code]=true;aim=null;}});
+ window.addEventListener('keydown',event=>{if(!active||blocked()||(event.target instanceof Element&&event.target.closest('input,textarea,[contenteditable]')))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(event.code)){event.preventDefault();keys[event.code]=true;aim=null;}});
  window.addEventListener('keyup',event=>delete keys[event.code]);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>delete keys[k]));
  pad.querySelectorAll('button').forEach(button=>{button.onpointerdown=event=>{keys[button.dataset.key]=true;aim=null;button.setPointerCapture(event.pointerId);};button.onpointerup=button.onpointercancel=()=>delete keys[button.dataset.key];});
- return {start,stop,turn,update,lookAt,canWalk,get active(){return active;},getState:()=>({active,entering:!!entry,position:position.toArray(),yaw,pitch,doorAngle:door.rotation.y})};
+ return {start,stop,turn,update,lookAt,canWalk,sitAt,stand,get active(){return active;},getState:()=>({active,entering:!!entry,seated:!!seat,position:position.toArray(),yaw,pitch,doorAngle:door.rotation.y})};
 };

@@ -41,9 +41,9 @@ window.decorateCafe=function({T,scene,objects,mats,mesh,box,cyl,rod,material,tex
  }
  for(let i=0;i<8;i++)cup(-3.2+(i%4)*.55,1.80+Math.floor(i/4)*.63,-7.92,.65);
  for(const x of [-2.8,-2.15,-1.5]){box(.27,.44,.15,x,3.2,-7.97,material(0x947852),detailRoot);mesh(new T.PlaneGeometry(.18,.13),text('COFFEE',{background:'#d9c9a7',color:'#55472e',font:'48px Georgia'}),x,3.2,-7.885,detailRoot);}
- const backMenu=text('COFFEE & CONVERSATION\n\nESPRESSO  /  CAPPUCCINO\nCAFFE LATTE\n\nStay a little longer.',{background:'#2c332c',color:'#c5b991',font:'35px Georgia',width:768,height:768});box(1.25,1.23,.05,.25,2.36,-8.04,mats.wood,detailRoot);mesh(new T.PlaneGeometry(1.12,1.1),backMenu,.25,2.36,-7.999,detailRoot);
+ const backMenu=text('COFFEE & CONVERSATION\n\nESPRESSO  /  CAPPUCCINO\nCAFFE LATTE\n\nStay a little longer.',{background:'#2c332c',color:'#c5b991',font:'35px Georgia',width:768,height:768});box(1.25,1.23,.05,.25,2.36,-8.04,mats.wood,detailRoot);const backMenuMesh=mesh(new T.PlaneGeometry(1.12,1.1),backMenu,.25,2.36,-7.999,detailRoot);backMenuMesh.userData.action='menu';
  // Upholstered rear bench and one small two-person seating nook.
- box(2.45,.31,.64,2.35,.59,-7.65,mats.wood,detailRoot);box(2.36,.15,.65,2.35,.82,-7.62,velvet,detailRoot);box(2.39,.57,.13,2.35,1.13,-7.96,velvet,detailRoot);
+ box(2.45,.31,.64,2.35,.59,-7.65,mats.wood,detailRoot);const bench=box(2.36,.15,.65,2.35,.82,-7.62,velvet,detailRoot);bench.userData.action='bench';box(2.39,.57,.13,2.35,1.13,-7.96,velvet,detailRoot);
  for(let x=1.3;x<3.6;x+=.28){const button=mesh(new T.SphereGeometry(.017,8,6),mats.brass,x,1.18,-7.87,detailRoot);button.scale.z=.35;}
  const marble=texture((c,n)=>{c.fillStyle='#c0b9a7';c.fillRect(0,0,n,n);for(let i=0;i<15;i++){c.strokeStyle='#7e847e28';c.lineWidth=1+i%2;c.beginPath();for(let x=0;x<=n;x+=15){const y=(i*73+Math.sin(x*.014+i)*100)%n;x?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}});const marbleMat=material(0xf4edde,.35);marbleMat.map=marble;
  cyl(.5,.5,.05,2.3,1.18,-6.7,marbleMat,detailRoot);cyl(.04,.065,.65,2.3,.82,-6.7,mats.iron,detailRoot);cyl(.31,.31,.04,2.3,.435,-6.7,mats.iron,detailRoot);cup(2.15,1.22,-6.76,.85);cup(2.51,1.22,-6.61,.7);

@@ -54,7 +54,7 @@ try{
  box(1.6,.14,.18,1.05,3.32,-2.78,mats.green);const doorLeafStart=objects.children.length;const doorGlass=box(1.48,2.7,.025,1.05,1.9,-2.82,glass);doorGlass.castShadow=false;
  box(1.46,.56,.13,1.05,.65,-2.7,mats.green);box(1.46,.08,.18,1.05,.98,-2.67,mats.edge);
  rod([1.64,1.28,-2.55],[1.64,1.77,-2.55],.018,mats.brass);for(const y of [1.28,1.77])rod([1.64,y,-2.55],[1.64,y,-2.74],.014,mats.brass);
- const doorLeaf=new T.Group();doorLeaf.position.set(.21,0,-2.78);doorLeaf.name='opening-cafe-door';const leafParts=objects.children.slice(doorLeafStart);objects.add(doorLeaf);leafParts.forEach(o=>doorLeaf.attach(o));
+ const doorLeaf=new T.Group();doorLeaf.position.set(.21,0,-2.78);doorLeaf.name='opening-cafe-door';doorLeaf.userData.action='door';const leafParts=objects.children.slice(doorLeafStart);objects.add(doorLeaf);leafParts.forEach(o=>doorLeaf.attach(o));
  const sideGlass=box(1.6,2.9,.025,2.98,1.96,-2.92,glass);sideGlass.castShadow=false;
  for(const x of [2.13,3.82])box(.1,2.95,.18,x,1.96,-2.76,mats.green);box(1.72,.15,.32,2.97,.55,-2.75,mats.green);
  const signMat=text('CAFFE REGGIO',{background:'#214c35',color:'#e8d9ad',font:'bold 74px Georgia',width:1024,height:200});
@@ -85,7 +85,7 @@ try{
  // Dim cafe interior, a counter, framed art and rows of cups.
  const counterStart=objects.children.length;
  box(3.5,.95,.55,-1.5,.85,-4.65,mats.wood);box(3.7,.12,.7,-1.5,1.4,-4.65,mats.stone);
- const espressoMachine=box(.65,.43,.5,-2.2,1.67,-4.7,material(0x99988c,.25,.85));
+ const espressoMachine=box(.65,.43,.5,-2.2,1.67,-4.7,material(0x99988c,.25,.85));espressoMachine.userData.action='machine';
  for(const x of [-1.75,-1.4,-1.05])cup(x,1.48,-4.55,.65);
  objects.children.slice(counterStart).forEach(o=>o.position.z-=2.45);
  for(const x of [-2.3,1.8]){rod([x,3.4,-4.6],[x,2.85,-4.6],.012,mats.iron);const shade=mesh(new T.ConeGeometry(.3,.22,24,1,true),mats.brass,x,2.85,-4.6);const glowMat=new T.MeshStandardMaterial({color:0xffe2a1,emissive:0xffb650,emissiveIntensity:1.1});cyl(.22,.22,.03,x,2.75,-4.6,glowMat);const light=new T.PointLight(0xffbf72,1.4,7,2);light.position.set(x,2.65,-4.4);scene.add(light);warmLights.push(light);}
@@ -101,13 +101,13 @@ try{
   for(let i=0;i<3;i++){rod([x-.27,.99,z+.15],[x-.29+i*.025,1.29+i*.035,z+.17],.003,mats.leaf);mesh(new T.SphereGeometry(.025,8,8),material([0xd9c08e,0xd5c3b1,0xb6aa85][i]),x-.29+i*.025,1.3+i*.035,z+.17);}
   group.traverse(o=>{if(o.isMesh){o.userData.table=index;interactables.push(o);}});
  }
- function cup(x,y,z,scale=1){const group=new T.Group();group.position.set(x,y,z);group.scale.setScalar(scale);objects.add(group);const porcelain=material(0xe8e1cf,.2);
-  cyl(.088,.061,.105,0,.066,0,porcelain,group);cyl(.128,.115,.018,0,.01,0,porcelain,group);cyl(.073,.073,.004,0,.12,0,material(0x503526,.4),group);
-  const crema=mesh(new T.TorusGeometry(.042,.009,8,24),material(0xc79a60),0,.124,0,group);crema.rotation.x=Math.PI/2;
+ function cup(x,y,z,scale=1){const group=new T.Group();group.userData.action='cup';group.userData.sips=3;group.position.set(x,y,z);group.scale.setScalar(scale);objects.add(group);const porcelain=material(0xe8e1cf,.2);
+  porcelain.side=T.DoubleSide;mesh(new T.CylinderGeometry(.088,.061,.105,24,1,true),porcelain,0,.066,0,group);const saucer=cyl(.128,.115,.018,0,.01,0,porcelain,group);saucer.userData.support=true;const liquid=cyl(.073,.073,.004,0,.12,0,material(0x503526,.4),group);liquid.userData.liquid=true;const lip=mesh(new T.TorusGeometry(.081,.006,8,24),porcelain,0,.12,0,group);lip.rotation.x=Math.PI/2;
+  const crema=mesh(new T.TorusGeometry(.042,.009,8,24),material(0xc79a60),0,.124,0,group);crema.rotation.x=Math.PI/2;crema.userData.crema=true;
   const handle=mesh(new T.TorusGeometry(.043,.012,8,16),porcelain,.085,.071,0,group);handle.scale.x=.7;
-  rod([-.11,.025,.02],[-.02,.025,.1],.004,mats.brass,group);
+  const spoon=rod([-.11,.025,.02],[-.02,.025,.1],.004,mats.brass,group);spoon.userData.support=true;
  }
- function chair(x,z,angle){const group=new T.Group();group.position.set(x,0,z);group.rotation.y=angle;objects.add(group);
+ function chair(x,z,angle){const group=new T.Group();group.userData.action='chair';group.position.set(x,0,z);group.rotation.y=angle;objects.add(group);
   cyl(.22,.22,.035,0,.51,0,mats.wood,group);const ring=mesh(new T.TorusGeometry(.23,.017,8,32),mats.iron,0,.51,0,group);ring.rotation.x=Math.PI/2;
   for(const dx of [-.17,.17])for(const dz of [-.16,.16])rod([dx,.49,dz],[dx*1.3,.1,dz*1.3],.014,mats.iron,group);
   for(const x of [-.19,.19])rod([x,.48,-.15],[x,.98,-.18],.014,mats.iron,group);
@@ -116,7 +116,7 @@ try{
  table(-2.15,-.82,0);chair(-2.87,-.95,Math.PI/2);chair(-1.44,-.68,-Math.PI/2);
  table(2.75,.6,1);chair(2.75,1.37,0);chair(3.45,.4,-Math.PI/2);
  // A small A-board carries decorative lettering, never invented prices or live offers.
- const menuGroup=new T.Group();menuGroup.position.set(.75,.12,-.2);menuGroup.rotation.y=-.18;objects.add(menuGroup);
+ const menuGroup=new T.Group();menuGroup.userData.action='menu';menuGroup.position.set(.75,.12,-.2);menuGroup.rotation.y=-.18;objects.add(menuGroup);
  const menuMat=text('TAKE A MOMENT\n\nESPRESSO\nCAPPUCCINO\nCAFFE LATTE\n\nA little time together.',{background:'#252d25',color:'#e0d6bb',font:'38px Georgia',width:512,height:768});
  const board=box(.62,.94,.04,0,.67,0,mats.wood,menuGroup);board.rotation.x=-.12;
  const menuFace=mesh(new T.PlaneGeometry(.54,.85),menuMat,0,.67,.03,menuGroup);menuFace.rotation.x=-.12;
@@ -140,6 +140,7 @@ try{
  let azimuth=.32,elevation=.19,distance=innerWidth<700?16:13,desiredAzimuth=azimuth,desiredElevation=elevation,desiredDistance=distance,night=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const walk=window.makeCafeWalk({T,camera,renderer,door:doorLeaf,reduced,note:$('view-note')});
+ const actions=window.makeCafeInteractions({T,scene,camera,objects,walk,reduced,onEnter:()=>view('inside'),note:$('view-note')});
  let currentView='front';
  const clampDistance=value=>T.MathUtils.clamp(value,2.2,currentView==='inside'?3:18);
  function insideZone(zone){$('inside-bar').setAttribute('aria-pressed',String(zone==='bar'));$('inside-seat').setAttribute('aria-pressed',String(zone==='seat'));
@@ -156,9 +157,9 @@ try{
  $('explore').onclick=()=>view('inside');$('front').onclick=()=>view('front');$('table').onclick=()=>view('table');$('inside').onclick=()=>view('inside');
  $('light').onclick=()=>{night=!night;document.body.classList.toggle('evening',night);$('light').setAttribute('aria-pressed',String(night));$('light').textContent=night?'回到日间':'入夜亮灯';scene.background.set(night?0x273339:0xb9c6c7);scene.fog.color.copy(scene.background);hemisphere.intensity=night?.26:.85;sun.intensity=night?.22:2.1;sun.color.set(night?0xaabccc:0xffe9c8);warmLights.forEach(light=>light.intensity=light.userData.dayIntensity*(night?1.65:1));renderer.toneMappingExposure=night?1.03:.9;renderer.shadowMap.needsUpdate=true;};
  const pointers=new Map();let dragStart=null,lastPinch=0;
- renderer.domElement.addEventListener('pointerdown',e=>{if(!dialog.hidden)return;renderer.domElement.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragStart={x:e.clientX,y:e.clientY,moved:false};document.body.classList.add('exploring');});
- renderer.domElement.addEventListener('pointermove',e=>{const previous=pointers.get(e.pointerId);if(!previous)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(walk.active){if(pointers.size===1)walk.turn(e.clientX-previous.x,e.clientY-previous.y);dragStart.moved=true;return;}if(pointers.size===2){const [a,b]=[...pointers.values()],pinch=Math.hypot(a.x-b.x,a.y-b.y);if(lastPinch)desiredDistance=clampDistance(desiredDistance*lastPinch/pinch);lastPinch=pinch;dragStart.moved=true;}else{desiredAzimuth-=(e.clientX-previous.x)*.005;desiredElevation=T.MathUtils.clamp(desiredElevation+(e.clientY-previous.y)*.003,-.025,.6);if(currentView==='inside'){desiredAzimuth=T.MathUtils.clamp(desiredAzimuth,-.8,.4);desiredElevation=T.MathUtils.clamp(desiredElevation,-.1,.25);}if(Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>5)dragStart.moved=true;}});
- function release(e){if(!walk.active&&dragStart&&!dragStart.moved&&pointers.size===1){const ndc=new T.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),ray=new T.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactables)[0];if(hit){view('table');if(hit.object.userData.table===1)desiredTarget.set(2.75,.93,.6);}}pointers.delete(e.pointerId);lastPinch=0;}
+ renderer.domElement.addEventListener('pointerdown',e=>{if(!dialog.hidden||!$('action-dialog').hidden)return;renderer.domElement.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});dragStart={x:e.clientX,y:e.clientY,moved:false};document.body.classList.add('exploring');});
+ renderer.domElement.addEventListener('pointermove',e=>{const previous=pointers.get(e.pointerId);if(!previous)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(walk.active){if(pointers.size===1)walk.turn(e.clientX-previous.x,e.clientY-previous.y);if(Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>5)dragStart.moved=true;return;}if(pointers.size===2){const [a,b]=[...pointers.values()],pinch=Math.hypot(a.x-b.x,a.y-b.y);if(lastPinch)desiredDistance=clampDistance(desiredDistance*lastPinch/pinch);lastPinch=pinch;dragStart.moved=true;}else{desiredAzimuth-=(e.clientX-previous.x)*.005;desiredElevation=T.MathUtils.clamp(desiredElevation+(e.clientY-previous.y)*.003,-.025,.6);if(currentView==='inside'){desiredAzimuth=T.MathUtils.clamp(desiredAzimuth,-.8,.4);desiredElevation=T.MathUtils.clamp(desiredElevation,-.1,.25);}if(Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>5)dragStart.moved=true;}});
+ function release(e){if(dragStart&&!dragStart.moved&&pointers.size===1&&actions.activate(e.clientX,e.clientY)){pointers.delete(e.pointerId);lastPinch=0;return;}if(!walk.active&&dragStart&&!dragStart.moved&&pointers.size===1){const ndc=new T.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),ray=new T.Raycaster();ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(interactables)[0];if(hit){view('table');if(hit.object.userData.table===1)desiredTarget.set(2.75,.93,.6);}}pointers.delete(e.pointerId);lastPinch=0;}
  renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);lastPinch=0;dragStart=null;});
  renderer.domElement.addEventListener('wheel',e=>{if(!dialog.hidden||walk.active)return;e.preventDefault();desiredDistance=clampDistance(desiredDistance+e.deltaY*.006);document.body.classList.add('exploring');},{passive:false});
  function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=currentView==='inside'?(innerWidth<700?74:58):(innerWidth<700?58:47);camera.updateProjectionMatrix();}resize();window.addEventListener('resize',resize);
@@ -174,8 +175,8 @@ try{
  let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;if(document.hidden)return;const blend=reduced.matches?1:1-Math.exp(-dt*5);
   target.lerp(desiredTarget,blend);azimuth+=(desiredAzimuth-azimuth)*blend;elevation+=(desiredElevation-elevation)*blend;distance+=(desiredDistance-distance)*blend;
   if(!walk.update(now,dt)){camera.position.set(target.x+Math.sin(azimuth)*Math.cos(elevation)*distance,Math.max(1.25,target.y+Math.sin(elevation)*distance),target.z+Math.cos(azimuth)*Math.cos(elevation)*distance);camera.lookAt(target);}
-  if(idleMixer&&!reduced.matches&&dialog.hidden)idleMixer.update(dt);renderer.render(scene,camera);
+  actions.update(now);if(idleMixer&&!reduced.matches&&dialog.hidden&&$('action-dialog').hidden)idleMixer.update(dt);renderer.render(scene,camera);
  }requestAnimationFrame(frame);
- window.cafeDebug={scene,camera,renderer,walk,getState:()=>({night,view:currentView,human:humanStatus,distance,target:target.toArray()}),view};
+ window.cafeDebug={scene,camera,renderer,walk,actions,getState:()=>({night,view:currentView,human:humanStatus,distance,target:target.toArray()}),view};
 }catch(error){$('loading').hidden=true;$('fallback').hidden=false;$('world').dataset.ready='fallback';console.error(error);}
 })();

@@ -22,6 +22,10 @@ With Python Playwright and Chromium available, run `python3 check_browser.py`. T
 
 Editable files are `src/cafe-template.html`, `src/cafe.css`, `src/cafe.js`, `src/cafe-details.js` and `src/cafe-walk.js`. `python3 build.py` builds both pages; `python3 build_cafe.py` builds just the cafe. `python3 check_cafe.py` checks camera presets, lighting, the reference photo, focus handling, mobile sizing, dragging and zoom. `python3 check_walk.py` checks continuous entry, the hinged door, movement clearance, keyboard/touch walking and first-person looking. All assets are bundled in the page.
 
+## Cafe object interactions
+
+Click cups to pick them up, sip three times and return them to their original saucers. Click a chair or bench to sit at a lower eye height; stand with the action button or Space. Click the machine or menu to choose espresso, cappuccino or latte and run a short steam animation that refills a counter cup. These are local simulated actions and send no orders or payments. On desktop, aim at an object and press E or use its contextual button; mobile supports direct taps and larger cup hit areas. Menus pause movement. `src/cafe-interactions.js` owns these actions; `python3 check_interactions.py` checks the complete click/drink/brew/seat sequence and mobile pickup.
+
 ## Virtual pedestrians
 
 Eight textured virtual pedestrians walk on prechecked segments around the park and Caffe Reggio, pause at their endpoints and stop when the viewer is too close. Use “街上行人” to find them, including on mobile. They use a shared character with varied heights and trouser colors. These are animated 3D characters, not live visitors or photorealistic scans. Reduced-motion preferences stop their animation; help and place dialogs pause simulation.

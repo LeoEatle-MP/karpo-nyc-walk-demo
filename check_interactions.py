@@ -1,0 +1,55 @@
+"""Exercise scene object clicks, drinking, brewing and seating in a browser."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,args=['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    page=browser.new_page(viewport={'width':1280,'height':900},reduced_motion='reduce')
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(Path('cafe.html').resolve().as_uri(),wait_until='networkidle')
+    page.wait_for_function('window.cafeDebug && cafeDebug.actions')
+    page.locator('#explore').click()
+    page.wait_for_function('!cafeDebug.walk.getState().entering')
+    def click_object(kind):
+        point=page.evaluate('''kind=>{const roots=cafeDebug.actions.roots.filter(o=>o.userData.action===kind);roots.sort((a,b)=>a.getWorldPosition(new THREE.Vector3()).distanceTo(cafeDebug.camera.position)-b.getWorldPosition(new THREE.Vector3()).distanceTo(cafeDebug.camera.position));const root=roots[0];const point=root.getWorldPosition(new THREE.Vector3());if(kind==='cup')point.y+=.07;if(kind==='chair')point.y+=.5;cafeDebug.walk.lookAt(point,true);return point.toArray();}''',kind)
+        page.wait_for_function('(point)=>{const p=new THREE.Vector3(...point).project(cafeDebug.camera);return Math.abs(p.x)<.01&&Math.abs(p.y)<.01;}',arg=point)
+        page.locator('#use-object').wait_for(state='visible')
+        page.locator('#use-object').click()
+    click_object('cup')
+    page.wait_for_function('cafeDebug.actions.getState().holding')
+    page.locator('#sip-coffee').click()
+    page.wait_for_function('cafeDebug.actions.getState().sips===2')
+    page.wait_for_timeout(150)
+    page.locator('#return-cup').click()
+    assert not page.evaluate('cafeDebug.actions.getState().holding')
+    click_object('machine')
+    page.locator('#action-dialog').wait_for(state='visible')
+    before=page.evaluate('cafeDebug.walk.getState().position')
+    page.keyboard.down('KeyW');page.wait_for_timeout(150);page.keyboard.up('KeyW')
+    assert before==page.evaluate('cafeDebug.walk.getState().position')
+    page.locator('[data-drink="latte"]').click()
+    page.locator('#brew-drink').click()
+    assert page.evaluate('cafeDebug.actions.getState().brewing')
+    page.wait_for_function('!cafeDebug.actions.getState().brewing',timeout=10000)
+    assert '拿铁好了' in page.locator('#brew-status').inner_text()
+    # Seat is within reach from the entry point; use actual scene click.
+    click_object('chair')
+    page.wait_for_function('cafeDebug.walk.getState().seated')
+    page.wait_for_timeout(200)
+    assert page.evaluate('cafeDebug.camera.position.y<1.8')
+    page.screenshot(path='../cafe-seated-interactive.png')
+    page.locator('#stand-up').click()
+    assert not page.evaluate('cafeDebug.walk.getState().seated')
+    page.set_viewport_size({'width':390,'height':844})
+    # Project the closest cup after turning toward it for a touch-style click.
+    page.evaluate('''()=>{const roots=cafeDebug.actions.roots.filter(o=>o.userData.action==='cup');roots.sort((a,b)=>a.getWorldPosition(new THREE.Vector3()).distanceTo(cafeDebug.camera.position)-b.getWorldPosition(new THREE.Vector3()).distanceTo(cafeDebug.camera.position));cafeDebug.walk.lookAt(roots[0].getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.07,0)),true);}''')
+    page.wait_for_timeout(180)
+    page.mouse.click(195,422)
+    page.wait_for_function('cafeDebug.actions.getState().holding')
+    page.locator('#sip-coffee').click();page.wait_for_timeout(150)
+    page.screenshot(path='../cafe-interactive-mobile.png')
+    page.locator('#return-cup').click()
+    assert not errors,errors
+    print(json.dumps({'passed':True,'checks':['object_click','take_cup','sip_liquid_level','return_cup','machine_menu','menu_pauses_movement','choose_drink','brew_completion','sit','stand','mobile_pickup'],'errors':errors}))
+    browser.close()
