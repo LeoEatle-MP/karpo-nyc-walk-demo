@@ -70,5 +70,6 @@ window.makeCafeWalk=function({T,camera,renderer,door,reduced,note}){
  window.addEventListener('keydown',event=>{if(!active||blocked()||(event.target instanceof Element&&event.target.closest('input,textarea,[contenteditable]')))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(event.code)){event.preventDefault();route=null;keys[event.code]=true;aim=null;}});
  window.addEventListener('keyup',event=>delete keys[event.code]);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>delete keys[k]));
  pad.querySelectorAll('button').forEach(button=>{button.onpointerdown=event=>{keys[button.dataset.key]=true;route=null;aim=null;button.setPointerCapture(event.pointerId);};button.onpointerup=button.onpointercancel=()=>delete keys[button.dataset.key];});
- return {start,stop,turn,update,lookAt,canWalk,sitAt,stand,approach,get active(){return active;},getState:()=>({active,entering:!!entry,approaching:!!route,seated:!!seat,position:position.toArray(),yaw,pitch,doorAngle:door.rotation.y})};
+ function cancelApproach(){if(!route)return;route=null;aim=null;Object.keys(keys).forEach(k=>delete keys[k]);note.textContent='停下来了 · 可以自由走动，或重新选择互动';}
+  return {start,stop,turn,update,lookAt,canWalk,sitAt,stand,approach,cancelApproach,get active(){return active;},getState:()=>({active,entering:!!entry,approaching:!!route,seated:!!seat,position:position.toArray(),yaw,pitch,doorAngle:door.rotation.y})};
 };
