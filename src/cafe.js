@@ -5,7 +5,7 @@ const dialog=$('reference-dialog');let focusBefore=null;
 $('reference').onclick=()=>{focusBefore=document.activeElement;dialog.hidden=false;$('close-photo').focus();};
 function closePhoto(){dialog.hidden=true;focusBefore?.focus();}
 $('close-photo').onclick=closePhoto;
-window.addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto();if(e.key==='Tab'&&!dialog.hidden){const items=[...dialog.querySelectorAll('button,a')],first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.hidden)closePhoto();if(e.key==='Tab'&&!dialog.hidden){const items=[...dialog.querySelectorAll('button,a')],first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 try{
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
@@ -83,10 +83,11 @@ try{
  rod([2.4,5.45,-1.35],[.15,8,-1.35],.025,mats.iron);
  box(8.65,.22,.65,0,8.82,-3.05,mats.stone);
  // Dim cafe interior, a counter, framed art and rows of cups.
+ const {cup,fill}=window.makeCafeCups({T,objects,mesh,rod,material,mats,texture});
  const counterStart=objects.children.length;
  box(3.5,.95,.55,-1.5,.85,-4.65,mats.wood);box(3.7,.12,.7,-1.5,1.4,-4.65,mats.stone);
  const espressoMachine=box(.65,.43,.5,-2.2,1.67,-4.7,material(0x99988c,.25,.85));espressoMachine.userData.action='machine';
- for(const x of [-1.75,-1.4,-1.05])cup(x,1.48,-4.55,.65);
+ cup(-1.56,1.46,-4.5,.92,'pickup');
  objects.children.slice(counterStart).forEach(o=>o.position.z-=2.45);
  for(const x of [-2.3,1.8]){rod([x,3.4,-4.6],[x,2.85,-4.6],.012,mats.iron);const shade=mesh(new T.ConeGeometry(.3,.22,24,1,true),mats.brass,x,2.85,-4.6);const glowMat=new T.MeshStandardMaterial({color:0xffe2a1,emissive:0xffb650,emissiveIntensity:1.1});cyl(.22,.22,.03,x,2.75,-4.6,glowMat);const light=new T.PointLight(0xffbf72,1.4,7,2);light.position.set(x,2.65,-4.4);scene.add(light);warmLights.push(light);}
  const marble=texture((c,n)=>{c.fillStyle='#938477';c.fillRect(0,0,n,n);for(let i=0;i<13000;i++){c.fillStyle=['#e4d3bc33','#56493b40','#b8a48c55'][i%3];const r=random()*3;c.fillRect(random()*n,random()*n,r,r);}for(let j=0;j<7;j++){c.beginPath();c.strokeStyle='#ded4c033';c.lineWidth=1;c.moveTo(random()*n,0);for(let y=0;y<n;y+=20)c.lineTo(n/2+Math.sin(y*.014+j)*n*.5,y);c.stroke();}});
@@ -95,17 +96,11 @@ try{
  function table(x,z,index){const group=new T.Group();group.position.set(x,0,z);objects.add(group);group.userData.table=index;
   cyl(.52,.52,.065,0,.87,0,tabletop,group,40);cyl(.54,.54,.025,0,.83,0,mats.brass,group,40);cyl(.035,.055,.68,0,.48,0,mats.iron,group);
   for(const angle of [0,2.094,4.189])rod([0,.23,0],[Math.sin(angle)*.36,.11,Math.cos(angle)*.36],.023,mats.iron,group);
-  cup(x-.12,.918,z-.08);cup(x+.2,.918,z+.12,.86);
+  cup(x-.12,.903,z-.08);cup(x+.2,.903,z+.12,.86,'rest');
   const paper=mesh(new T.BoxGeometry(.25,.006,.34),material(0xc9bf9e),x+.17,.918,z-.21);paper.rotation.y=-.2;
   const vaseMat=new T.MeshPhysicalMaterial({color:0xb4c7a2,roughness:.16,transparent:true,opacity:.7});cyl(.045,.06,.16,x-.27,1.0,z+.15,vaseMat);
   for(let i=0;i<3;i++){rod([x-.27,.99,z+.15],[x-.29+i*.025,1.29+i*.035,z+.17],.003,mats.leaf);mesh(new T.SphereGeometry(.025,8,8),material([0xd9c08e,0xd5c3b1,0xb6aa85][i]),x-.29+i*.025,1.3+i*.035,z+.17);}
   group.traverse(o=>{if(o.isMesh){o.userData.table=index;interactables.push(o);}});
- }
- function cup(x,y,z,scale=1){const group=new T.Group();group.userData.action='cup';group.userData.sips=3;group.position.set(x,y,z);group.scale.setScalar(scale);objects.add(group);const porcelain=material(0xe8e1cf,.2);
-  porcelain.side=T.DoubleSide;mesh(new T.CylinderGeometry(.088,.061,.105,24,1,true),porcelain,0,.066,0,group);const saucer=cyl(.128,.115,.018,0,.01,0,porcelain,group);saucer.userData.support=true;const liquid=cyl(.073,.073,.004,0,.12,0,material(0x503526,.4),group);liquid.userData.liquid=true;const lip=mesh(new T.TorusGeometry(.081,.006,8,24),porcelain,0,.12,0,group);lip.rotation.x=Math.PI/2;
-  const crema=mesh(new T.TorusGeometry(.042,.009,8,24),material(0xc79a60),0,.124,0,group);crema.rotation.x=Math.PI/2;crema.userData.crema=true;
-  const handle=mesh(new T.TorusGeometry(.043,.012,8,16),porcelain,.085,.071,0,group);handle.scale.x=.7;
-  const spoon=rod([-.11,.025,.02],[-.02,.025,.1],.004,mats.brass,group);spoon.userData.support=true;
  }
  function chair(x,z,angle){const group=new T.Group();group.userData.action='chair';group.position.set(x,0,z);group.rotation.y=angle;objects.add(group);
   cyl(.22,.22,.035,0,.51,0,mats.wood,group);const ring=mesh(new T.TorusGeometry(.23,.017,8,32),mats.iron,0,.51,0,group);ring.rotation.x=Math.PI/2;
@@ -140,7 +135,7 @@ try{
  let azimuth=.32,elevation=.19,distance=innerWidth<700?16:13,desiredAzimuth=azimuth,desiredElevation=elevation,desiredDistance=distance,night=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const walk=window.makeCafeWalk({T,camera,renderer,door:doorLeaf,reduced,note:$('view-note')});
- const actions=window.makeCafeInteractions({T,scene,camera,objects,walk,reduced,onEnter:()=>view('inside'),note:$('view-note')});
+ const actions=window.makeCafeInteractions({T,scene,camera,objects,walk,reduced,fill,renderer,onEnter:()=>view('inside'),note:$('view-note')});
  let currentView='front';
  const clampDistance=value=>T.MathUtils.clamp(value,2.2,currentView==='inside'?3:18);
  function insideZone(zone){$('inside-bar').setAttribute('aria-pressed',String(zone==='bar'));$('inside-seat').setAttribute('aria-pressed',String(zone==='seat'));

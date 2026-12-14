@@ -46,7 +46,63 @@ window.decorateCafe=function({T,scene,objects,mats,mesh,box,cyl,rod,material,tex
  box(2.45,.31,.64,2.35,.59,-7.65,mats.wood,detailRoot);const bench=box(2.36,.15,.65,2.35,.82,-7.62,velvet,detailRoot);bench.userData.action='bench';box(2.39,.57,.13,2.35,1.13,-7.96,velvet,detailRoot);
  for(let x=1.3;x<3.6;x+=.28){const button=mesh(new T.SphereGeometry(.017,8,6),mats.brass,x,1.18,-7.87,detailRoot);button.scale.z=.35;}
  const marble=texture((c,n)=>{c.fillStyle='#c0b9a7';c.fillRect(0,0,n,n);for(let i=0;i<15;i++){c.strokeStyle='#7e847e28';c.lineWidth=1+i%2;c.beginPath();for(let x=0;x<=n;x+=15){const y=(i*73+Math.sin(x*.014+i)*100)%n;x?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}});const marbleMat=material(0xf4edde,.35);marbleMat.map=marble;
- cyl(.5,.5,.05,2.3,1.18,-6.7,marbleMat,detailRoot);cyl(.04,.065,.65,2.3,.82,-6.7,mats.iron,detailRoot);cyl(.31,.31,.04,2.3,.435,-6.7,mats.iron,detailRoot);cup(2.15,1.22,-6.76,.85);cup(2.51,1.22,-6.61,.7);
+ cyl(.5,.5,.05,2.3,1.18,-6.7,marbleMat,detailRoot);cyl(.04,.065,.65,2.3,.82,-6.7,mats.iron,detailRoot);cyl(.31,.31,.04,2.3,.435,-6.7,mats.iron,detailRoot);
+  const rest=cup(2.31,1.205,-6.87,1,'rest');rest.rotation.y=Math.PI;
+  cup(2.52,1.205,-6.51,.72);
+ // A small vase sits on the far edge, leaving the near saucer in reach.
+ const vaseX=2.075,vaseZ=-6.53,celadon=material(0x416954,.28);
+ cyl(.055,.071,.146,vaseX,1.28,vaseZ,celadon,detailRoot,32);
+ cyl(.032,.055,.044,vaseX,1.375,vaseZ,celadon,detailRoot,32);
+ cyl(.035,.035,.012,vaseX,1.401,vaseZ,mats.brass,detailRoot,32);
+ const flower=material(0xf1ddac,.7),pollen=material(0xaf6326);
+ for(let i=0;i<4;i++){
+  const x=vaseX+Math.cos(i*2)*.063,y=1.555+Math.sin(i*4)*.042,z=vaseZ+Math.sin(i*3)*.067;
+  rod([vaseX,1.394,vaseZ],[x,y,z],.0035,mats.leaf,detailRoot);
+  const blade=mesh(new T.SphereGeometry(.013,9,7),mats.leaf,x,1.46,z,detailRoot);blade.scale.y=3;blade.rotation.z=i%2?.8:-.95;
+  const head=new T.Group();detailRoot.add(head);head.position.set(x,y,z);head.rotation.set(.5+i*.16,.24*i,0);
+  for(let j=0;j<8;j++){const a=j*Math.PI/4,petal=mesh(new T.SphereGeometry(.011,8,6),flower,Math.sin(a)*.019,Math.cos(a)*.019,0,head);petal.rotation.z=-a;petal.scale.set(.84,1.55,.36);}
+  mesh(new T.SphereGeometry(.012,10,8),pollen,0,0,-.006,head);
+ }
+ // One painted street elevation fills the view through the shop windows.
+ const street=texture(c=>{
+  c.fillStyle='#866a56';c.fillRect(0,0,1024,1024);
+  for(let i=0;i<4;i++){
+   c.save();c.translate(i*256,0);
+   c.fillStyle=['#945542','#c1a27f','#8a5345','#74473a'][i];c.fillRect(0,0,256,1024);
+   for(let row=0;row<120;row++)for(let j=0;j<13;j++){
+    c.fillStyle=(row*13+j*7)%9<4?'#eed1ac25':'#391b1326';c.fillRect(j*21-row%2*10,row*7,20,6);
+   }
+   for(let floor=0;floor<5;floor++)for(let k=0;k<3;k++){
+    const x=20+81*k,y=134+floor*145;
+    c.fillStyle='#372928';c.fillRect(x-4,y-5,58,107);c.fillStyle='#c9b796';c.fillRect(x-6,y-9,62,7);c.fillRect(x-6,y+100,62,8);
+    c.fillStyle='#293233';c.fillRect(x,y,50,96);c.fillStyle=(k+i+floor)%4?'#53605e':'#c2a580';c.fillRect(x+3,y+3,44,42);c.fillRect(x+3,y+50,44,42);
+    c.fillStyle='#202728';c.fillRect(x+23,y,3,96);
+   }
+   c.fillStyle=['#3b4138','#772e24','#263d35','#2e302d'][i];c.fillRect(0,837,256,187);
+   c.fillStyle='#ecd6a7';c.font='bold 17px Georgia';c.textAlign='center';c.fillText(['FLOWERS','BOOKS  &  PRINTS','MARKET','RECORDS'][i],128,863);
+   for(let k=0;k<4;k++){
+    c.fillStyle='#192323';c.fillRect(9+k*61,882,55,126);c.fillStyle='#705339';c.fillRect(11+k*61,886,50,23);
+    for(let j=0;j<6;j++){c.fillStyle=['#c6a771','#786751','#944b36'][(j+k)%3];c.fillRect(13+k*61+j*8,965-j%3*5,6,18+j%3*5);}
+    c.fillStyle='#bddad226';c.fillRect(11+k*61,918,50,67);
+   }
+   c.fillStyle='#18131255';c.fillRect(0,872,256,21);c.restore();
+  }
+ },1024);
+ street.repeat.x=3;
+ const facade=material(0xffffff);facade.map=street;
+ const elevation=mesh(new T.PlaneGeometry(87,28),facade,0,14,16.75,detailRoot);elevation.rotation.y=Math.PI;elevation.castShadow=false;
+ box(82,.18,1,0,0,16.25,mats.stone,detailRoot);
+ // Soft contact under the tabletop objects complements the fixed sun shadows.
+ const shade=texture((ctx,n)=>{
+  const r=n/2,g=ctx.createRadialGradient(r,r,0,r,r,r);
+  g.addColorStop(0,'#271608aa');g.addColorStop(.55,'#27160870');g.addColorStop(1,'#27160800');
+  ctx.fillStyle=g;ctx.fillRect(0,0,n,n);
+ },128);
+ const shadeMat=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.72});
+ for(const [x,z,size] of [[2.31,-6.87,.39],[2.52,-6.51,.29],[vaseX,vaseZ,.24]]){
+  const contact=mesh(new T.PlaneGeometry(size,size),shadeMat,x+.01,1.206,z-.004,detailRoot);
+  contact.rotation.x=-Math.PI/2;contact.castShadow=false;
+ }
  const before=objects.children.length;chair(2.3,-5.9,0);objects.children.slice(before).forEach(o=>o.position.y+=.3);
  // Original abstract artwork, not reproductions of the venue's collection.
  const art=texture((c,n)=>{c.fillStyle='#9d8b69';c.fillRect(0,0,n,n);c.fillStyle='#554d38';c.fillRect(40,90,420,320);c.fillStyle='#bd9b63';c.beginPath();c.ellipse(260,250,85,155,-.5,0,Math.PI*2);c.fill();c.fillStyle='#394234';c.beginPath();c.arc(260,165,40,0,Math.PI*2);c.fill();c.strokeStyle='#c4b58e';c.lineWidth=5;c.strokeRect(65,55,380,400);});
